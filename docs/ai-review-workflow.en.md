@@ -7,6 +7,11 @@
 It is advice and blocks nothing. It does not run the deterministic engine; for a blocking gate, run the root
 [`action.yml`](../action.yml) with `fail-on-block: true` as a required check.
 
+For teams using Codex, Gemini CLI, Cursor, Kiro or Copilot instead of Claude Code in CI, keep the same
+architecture: run the deterministic gates (`cmd/review` and `cmd/tier`) as required checks and invoke your
+harness CLI with the trusted-base worktree pattern (`REVIEW.md`, `AGENTS.md`, `reviewers/` checked out from
+`BASE_SHA`, diff piped as read-only data).
+
 ## Turn it on
 
 1. Add the repository secret `ANTHROPIC_API_KEY`. Without it the job prints a skip message and passes.

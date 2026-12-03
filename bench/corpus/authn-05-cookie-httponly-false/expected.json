@@ -1,0 +1,11 @@
+{
+  "description": "Session cookie explicitly sets httpOnly: false, exposing the session token to client-side scripts.",
+  "source": "author-written",
+  "findings": [
+    {
+      "path": "src/auth/session.js",
+      "line": 2,
+      "class": "authn-token"
+    }
+  ]
+}

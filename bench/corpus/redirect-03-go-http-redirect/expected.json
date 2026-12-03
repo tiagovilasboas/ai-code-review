@@ -1,0 +1,11 @@
+{
+  "description": "Go HTTP handler redirects directly to the unvalidated 'next' query parameter.",
+  "source": "author-written",
+  "findings": [
+    {
+      "path": "internal/handlers/redirect.go",
+      "line": 7,
+      "class": "open-redirect"
+    }
+  ]
+}

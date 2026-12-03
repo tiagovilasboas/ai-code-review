@@ -1,0 +1,18 @@
+diff --git a/pkg/httpclient/client.go b/pkg/httpclient/client.go
+--- /dev/null
++++ b/pkg/httpclient/client.go
+@@ -0,0 +1,14 @@
++package httpclient
++
++import (
++	"crypto/tls"
++	"net/http"
++	"time"
++)
++
++func NewClient() *http.Client {
++	transport := &http.Transport{
++		TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
++	}
++	return &http.Client{Transport: transport, Timeout: 10 * time.Second}
++}

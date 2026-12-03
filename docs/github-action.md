@@ -22,10 +22,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: tiagovilasboas/ai-code-review@<full-commit-sha>
+      - uses: tiagovilasboas/ai-code-review@<full-commit-sha> # e.g. v0.1.0
 ```
 
-Pin the action to a full commit SHA, like any third-party action.
+Pin the action to a full commit SHA (prefer the commit of a release tag such as `v0.1.0`), like any third-party action.
 
 ## Inputs
 

@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Pair fixtures and require path:line evidence
         run: bash scripts/check-fixture-pairs.sh
+      - name: Test review-noise metrics script
+        run: bash scripts/test-review-noise.sh
 
   review:
     runs-on: ubuntu-latest

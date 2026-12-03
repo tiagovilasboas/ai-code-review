@@ -1,0 +1,18 @@
+Decision: DO NOT MERGE
+Reason: Insecure deserialization at app/importer.py:6 (ASVS-5.0-1.5.2)
+
+Finding: Unsafe deserialization of untrusted data
+Class: Insecure deserialization
+Evidence: app/importer.py:6
+CWE: CWE-502
+OWASP: A08:2021, ASVS-5.0-1.5.2
+Severity: HIGH
+Action: BLOCK
+
+Finding: Redirect target from request input
+Class: Open redirect
+Evidence: src/routes/redirect.js:2
+CWE: CWE-601
+OWASP: A01:2021, ASVS-5.0-3.7.2
+Severity: MEDIUM
+Action: REVIEW

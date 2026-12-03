@@ -84,6 +84,7 @@ func TestSecretsQualifiedMapKeyIsSilent(t *testing.T) {
 	f := fileOf("internal/report/sarif.go", 20,
 		` var skillFor = map[finding.Class]string{`,
 		`+	finding.Secret:          "secrets-config",`,
+		`+	finding.AuthNToken:      "authn-session",`,
 		`+	cfg.Token: "label",`,
 	)
 	if got := Secrets(f); len(got) != 0 {

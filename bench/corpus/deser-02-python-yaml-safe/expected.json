@@ -1,0 +1,5 @@
+{
+  "description": "Flask endpoint parses YAML request input with yaml.safe_load.",
+  "source": "author-written",
+  "findings": []
+}

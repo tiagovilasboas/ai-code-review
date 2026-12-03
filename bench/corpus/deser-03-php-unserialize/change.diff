@@ -1,0 +1,11 @@
+diff --git a/src/SessionLoader.php b/src/SessionLoader.php
+--- /dev/null
++++ b/src/SessionLoader.php
+@@ -0,0 +1,7 @@
++<?php
++
++function restoreUserPreferences(): array {
++    $raw = $_COOKIE['prefs'] ?? '';
++    $prefs = unserialize($raw);
++    return is_array($prefs) ? $prefs : [];
++}

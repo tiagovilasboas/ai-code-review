@@ -1,0 +1,5 @@
+{
+  "description": "Express logout handler restricts redirect targets to an explicit relative-path allowlist.",
+  "source": "author-written",
+  "findings": []
+}

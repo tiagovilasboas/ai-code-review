@@ -17,15 +17,23 @@ const (
 
 // skillFor maps a finding class to the skill doc that explains it.
 var skillFor = map[finding.Class]string{
-	finding.AuthZ:           "authz-idor",
-	finding.Secret:          "secrets-config",
-	finding.CORS:            "secrets-config",
-	finding.XSS:             "xss-html",
-	finding.SSRF:            "ssrf-egress",
-	finding.InstallScript:   "supply-chain",
-	finding.RegistryHost:    "supply-chain",
-	finding.UnpinnedAction:  "supply-chain",
-	finding.LockfileRewrite: "supply-chain",
+	finding.AuthZ:               "authz-idor",
+	finding.Secret:              "secrets-config",
+	finding.CORS:                "secrets-config",
+	finding.XSS:                 "xss-html",
+	finding.SSRF:                "ssrf-egress",
+	finding.InstallScript:       "supply-chain",
+	finding.RegistryHost:        "supply-chain",
+	finding.UnpinnedAction:      "supply-chain",
+	finding.LockfileRewrite:     "supply-chain",
+	finding.SQLInjection:        "injection",
+	finding.CmdInjection:        "injection",
+	finding.PathTraversal:       "injection",
+	finding.AuthNToken:          "authn-session",
+	finding.InsecureTLS:         "authn-session",
+	finding.InsecureDeserialize: "deserialization-redirect",
+	finding.OpenRedirect:        "deserialization-redirect",
+	finding.CloudflareConfig:    "cloudflare-config",
 }
 
 // securitySeverity are the GitHub code scanning scores per severity.

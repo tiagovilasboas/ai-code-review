@@ -1,0 +1,11 @@
+{
+  "description": "PHP function calls unserialize() directly on a cookie value without allowed_classes restriction.",
+  "source": "author-written",
+  "findings": [
+    {
+      "path": "src/SessionLoader.php",
+      "line": 5,
+      "class": "insecure-deserialization"
+    }
+  ]
+}

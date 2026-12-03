@@ -1,0 +1,11 @@
+{
+  "description": "Flask endpoint deserializes raw HTTP request bytes with pickle.loads.",
+  "source": "author-written",
+  "findings": [
+    {
+      "path": "app/routes/session.py",
+      "line": 9,
+      "class": "insecure-deserialization"
+    }
+  ]
+}

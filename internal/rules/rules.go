@@ -4,7 +4,8 @@
 // Contract (each file exports exactly one of these):
 //
 //	XSS, SSRF, SupplyChain, AuthZ, Secrets, UntrustedDiff,
-//	SQLInjection, CmdInjection, PathTraversal
+//	SQLInjection, CmdInjection, PathTraversal, AuthNToken,
+//	InsecureTLS, InsecureDeserialize, OpenRedirect, Cloudflare
 package rules
 
 import (

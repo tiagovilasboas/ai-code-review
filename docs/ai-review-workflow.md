@@ -7,6 +7,11 @@
 É um conselho e não bloqueia nada. Ele não roda o motor determinístico; para um gate que bloqueia, rode o
 [`action.yml`](../action.yml) da raiz com `fail-on-block: true` como check obrigatório.
 
+Para times que usam Codex, Gemini CLI, Cursor, Kiro ou Copilot no CI em vez do Claude Code, mantenha a mesma
+fronteira de confiança: rode os gates determinísticos (`cmd/review` e `cmd/tier`) como checks obrigatórios e
+invoque a CLI do seu harness lendo `REVIEW.md`, `AGENTS.md` e `reviewers/` de uma worktree do `BASE_SHA`,
+passando o diff apenas como dado somente leitura.
+
 ## Como ligar
 
 1. Adicione o secret de repositório `ANTHROPIC_API_KEY`. Sem ele, o job imprime uma mensagem de skip e passa.

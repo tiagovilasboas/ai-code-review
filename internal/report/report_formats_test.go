@@ -2,6 +2,8 @@ package report
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -145,5 +147,66 @@ func TestSARIFDeterministicAndEmpty(t *testing.T) {
 	out, _ := FormatSARIF(nil, "dev")
 	if !strings.Contains(out, `"results": []`) || !strings.Contains(out, `"rules": []`) {
 		t.Fatalf("empty: %s", out)
+	}
+}
+
+func TestSARIFSkillForAndHelpURI(t *testing.T) {
+	if len(skillFor) == 0 {
+		t.Fatal("skillFor is empty")
+	}
+	for class, skill := range skillFor {
+		p := filepath.Join("..", "..", "security", "skills", skill+".md")
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("skillFor[%s] = %q: missing skill doc %s: %v", class, skill, p, err)
+		}
+	}
+
+	cases := []struct {
+		class finding.Class
+		cwe   string
+		skill string
+	}{
+		{finding.SQLInjection, "CWE-89", "injection"},
+		{finding.CmdInjection, "CWE-78", "injection"},
+		{finding.PathTraversal, "CWE-22", "injection"},
+		{finding.CloudflareConfig, "CWE-16", "cloudflare-config"},
+	}
+	var findings []finding.Finding
+	for i, tc := range cases {
+		findings = append(findings, formatsFinding(t, tc.class, "src/f.ts", i+1, tc.cwe, finding.High))
+	}
+	out, err := FormatSARIF(findings, "dev")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var log struct {
+		Runs []struct {
+			Tool struct {
+				Driver struct {
+					Rules []struct {
+						ID      string `json:"id"`
+						HelpURI string `json:"helpUri"`
+					} `json:"rules"`
+				} `json:"driver"`
+			} `json:"tool"`
+		} `json:"runs"`
+	}
+	if err := json.Unmarshal([]byte(out), &log); err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, r := range log.Runs[0].Tool.Driver.Rules {
+		got[r.ID] = r.HelpURI
+	}
+	for _, tc := range cases {
+		uri := got[string(tc.class)]
+		if uri == "" {
+			t.Errorf("class %s: empty HelpURI in FormatSARIF", tc.class)
+			continue
+		}
+		want := repoURL + "/blob/main/security/skills/" + tc.skill + ".md"
+		if uri != want {
+			t.Errorf("class %s: HelpURI = %q, want %q", tc.class, uri, want)
+		}
 	}
 }

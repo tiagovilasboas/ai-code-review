@@ -1,0 +1,26 @@
+Decision: DO NOT MERGE
+Reason: AuthN / Token & Session at src/auth/session.ts:7 (ASVS-5.0-9.1.1)
+
+Finding: JWT signature verification bypassed
+Class: AuthN / Token & Session
+Evidence: src/auth/session.ts:7
+CWE: CWE-347
+OWASP: A07:2021, API2:2023, ASVS-5.0-9.1.1, ASVS-5.0-9.1.2
+Severity: HIGH
+Action: BLOCK
+
+Finding: TLS certificate verification disabled
+Class: Insecure TLS verification
+Evidence: src/auth/session.ts:11
+CWE: CWE-295
+OWASP: A02:2021, A05:2021, ASVS-5.0-12.3.2
+Severity: HIGH
+Action: BLOCK
+
+Finding: Cookie set without HttpOnly flag
+Class: AuthN / Token & Session
+Evidence: src/auth/session.ts:19
+CWE: CWE-1004
+OWASP: A07:2021, ASVS-5.0-3.3.4
+Severity: MEDIUM
+Action: REVIEW

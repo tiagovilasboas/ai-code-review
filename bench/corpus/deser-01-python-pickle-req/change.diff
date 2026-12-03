@@ -1,0 +1,14 @@
+diff --git a/app/routes/session.py b/app/routes/session.py
+--- /dev/null
++++ b/app/routes/session.py
+@@ -0,0 +1,10 @@
++import pickle
++from flask import Flask, request, jsonify
++
++app = Flask(__name__)
++
++@app.post('/session/restore')
++def restore_session():
++    payload = request.get_data()
++    data = pickle.loads(payload)
++    return jsonify({'user': data.get('user')})

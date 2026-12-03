@@ -488,7 +488,28 @@ The three cases left are the label conventions above, kept by design. The
 other sets move only up: `bench/blind2` 33/3/3 to 33/2/3 (F1 0.93),
 `bench/blind3` 41/5/1 to 41/4/1 (F1 0.94), `bench/blind` unchanged at 48/5/8.
 Both real-PR samples give the same findings as before (3 blocked of 240; 3
-blocked, 6 findings of 315). The corpus is 262/0/0.
+blocked, 6 findings of 315). The corpus is 262/0/0 (later extended to 502 cases,
+269/0/0, after adding `authn-token`, `insecure-tls`, `insecure-deserialization`,
+and `open-redirect`).
+
+### 11. Real-world regression patterns (`bench/cve-recall`)
+
+The two real-PR samples (`bench/real-prs` and `bench/real-prs2`) measure noise on
+555 merged PRs where no real vulnerability surfaced. To estimate recall on
+real-world vulnerability shapes across Go, Python, JS/TS, Java, and PHP,
+`bench/cve-recall` adds 16 author-written diffs (12 vulnerable regression shapes
+and 4 hardened patches):
+
+```
+go run ./cmd/bench --corpus bench/cve-recall --json bench/cve-recall-results.json
+```
+
+First un-fitted run: **11 TP, 0 FP, 1 FN (Precision 1.00, Recall 0.92, F1 0.96)**,
+with 4 of 4 hardened clean cases staying silent. The single miss (`go-zip-slip-path-traversal`)
+illustrates the taint boundary of `PathTraversal`: it currently tracks HTTP
+request inputs (`r.URL.Query()`, `req.params`, etc.), not archive entry names
+(`header.Name` from `archive/zip`), which are left to AST/SAST tools (see
+[architecture-boundaries.md](architecture-boundaries.md)).
 
 ### Notable misses (baseline)
 

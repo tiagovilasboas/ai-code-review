@@ -41,6 +41,8 @@ var knownClasses = map[string]bool{
 	string(finding.LockfileRewrite): true, string(finding.UntrustedDiff): true,
 	string(finding.SQLInjection): true, string(finding.CmdInjection): true,
 	string(finding.PathTraversal): true, string(finding.CloudflareConfig): true,
+	string(finding.AuthNToken): true, string(finding.InsecureTLS): true,
+	string(finding.InsecureDeserialize): true, string(finding.OpenRedirect): true,
 }
 
 // LoadCorpus reads every <dir>/<case-id>/{change.diff,expected.json}, sorted by id.

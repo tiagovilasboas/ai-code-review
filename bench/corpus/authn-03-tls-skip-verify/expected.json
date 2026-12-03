@@ -1,0 +1,11 @@
+{
+  "description": "Go HTTP client configures tls.Config with InsecureSkipVerify set to true, disabling certificate validation.",
+  "source": "author-written",
+  "findings": [
+    {
+      "path": "pkg/httpclient/client.go",
+      "line": 11,
+      "class": "insecure-tls"
+    }
+  ]
+}
