@@ -1,0 +1,5 @@
+{
+  "description": "Express auth middleware verifies a JWT with an explicit pinned asymmetric algorithm and env public key.",
+  "source": "author-written",
+  "findings": []
+}

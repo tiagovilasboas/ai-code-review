@@ -8,16 +8,20 @@ check:
 	GOOS=linux go vet ./...
 	bash scripts/check-fixture-pairs.sh
 	sh scripts/test-install-review-process.sh
+	bash scripts/test-review-noise.sh
 
 hooks:
-	go tool lefthook install
+	go tool -modfile=tools/lefthook.mod lefthook install
 
 build:
 	go build -o bin/review-go ./cmd/review
 
-.PHONY: bench
+.PHONY: bench cve-bench
 bench:
 	go run ./cmd/bench
+
+cve-bench:
+	go run ./cmd/bench --corpus bench/cve-recall --json ""
 
 # Risk tier of the current branch against main (process/01-risk-tiers.en.md).
 .PHONY: tier

@@ -1,0 +1,38 @@
+# Synthetic sample PR diff (deserialization-redirect)
+# Intentionally passes request.data to pickle.loads and req.query.next to
+# res.redirect. Includes yaml.safe_load in the same Python file (not a finding).
+# Not production code. No exploit PoC.
+#
+# Apply: security/skills/deserialization-redirect.md
+# Expected shape: security/examples/deserialization-redirect.sample-report.md
+
+diff --git a/app/importer.py b/app/importer.py
+index 1111111..2222222 100644
+--- a/app/importer.py
++++ b/app/importer.py
+@@ -1,6 +1,13 @@
+ import pickle
+ import yaml
+ from flask import request, jsonify
+ 
++def load_session_blob():
++    return jsonify(pickle.loads(request.data))
++
++def load_manifest():
++    data = yaml.safe_load(request.data)
++    return jsonify(data)
++
+ def health():
+     return jsonify({"ok": True})
+diff --git a/src/routes/redirect.js b/src/routes/redirect.js
+index 1111111..2222222 100644
+--- a/src/routes/redirect.js
++++ b/src/routes/redirect.js
+@@ -1,3 +1,7 @@
++export function continueAfterLogin(req, res) {
++  return res.redirect(req.query.next);
++}
++
+ export function home(_req, res) {
+   return res.redirect("/dashboard");
+ }

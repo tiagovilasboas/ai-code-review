@@ -1,0 +1,5 @@
+{
+  "description": "Django view validates the redirect target with url_has_allowed_host_and_scheme before redirecting.",
+  "source": "author-written",
+  "findings": []
+}

@@ -1,0 +1,14 @@
+diff --git a/app/routes/config.py b/app/routes/config.py
+--- /dev/null
++++ b/app/routes/config.py
+@@ -0,0 +1,10 @@
++import yaml
++from flask import Flask, request, jsonify
++
++app = Flask(__name__)
++
++@app.post('/config/preview')
++def preview_config():
++    raw = request.get_data(as_text=True)
++    parsed = yaml.safe_load(raw)
++    return jsonify({'keys': sorted(parsed.keys())})

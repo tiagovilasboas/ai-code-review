@@ -1,0 +1,9 @@
+diff --git a/src/auth/session.js b/src/auth/session.js
+--- /dev/null
++++ b/src/auth/session.js
+@@ -0,0 +1,5 @@
++function setSessionCookie(res, sessionToken) {
++  res.cookie('session_id', sessionToken, { httpOnly: false, secure: true, sameSite: 'lax', path: '/' });
++}
++
++module.exports = { setSessionCookie };

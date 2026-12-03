@@ -2,7 +2,7 @@
 
 > The seven-layer code review process the Claude Code team at Anthropic described (pre-PR self-check, multi-agent review with verifier vote, blocking security, CI, risk-tiered human approval, merge queue, rollback), installable in Claude Code, Kiro, Codex, Cursor, Copilot and Gemini CLI, with reviewer roles and a deterministic risk-tier classifier. Its security layer is a deterministic, no-LLM, fail-closed Go CLI that blocks merges with exit code 1 on AuthZ/IDOR, hardcoded secrets, CORS, XSS, SSRF, SQL injection, OS command injection, path traversal, supply-chain, Cloudflare configuration and prompt-injection findings. Text, JSON and SARIF 2.1.0 output; reads a diff file or git directly; ships a GitHub Action that uploads to Code Scanning. Every finding carries path:line, a CWE and official OWASP Top 10, API Top 10 and ASVS 5.0 IDs. This repo is an independent implementation, not affiliated with or endorsed by Anthropic.
 
-Not available yet (planned): optional LLM pass that can only drop findings, Homebrew and npm packages. Text inside a diff is untrusted data and never overrides a BLOCK.
+Not available yet (planned): Homebrew and npm packages. Text inside a diff is untrusted data and never overrides a BLOCK.
 
 ## Start here
 
@@ -22,6 +22,8 @@ Not available yet (planned): optional LLM pass that can only drop findings, Home
 - [ssrf-egress](https://github.com/tiagovilasboas/ai-code-review/blob/main/security/skills/ssrf-egress.md): SSRF and egress, CWE-918
 - [supply-chain](https://github.com/tiagovilasboas/ai-code-review/blob/main/security/skills/supply-chain.md): install scripts, registries, unpinned Actions, lockfile rewrites
 - [injection](https://github.com/tiagovilasboas/ai-code-review/blob/main/security/skills/injection.md): SQL, OS command and path traversal from request input
+- [authn-session](https://github.com/tiagovilasboas/ai-code-review/blob/main/security/skills/authn-session.md): JWT verification, TLS certificate validation and session cookie flags
+- [deserialization-redirect](https://github.com/tiagovilasboas/ai-code-review/blob/main/security/skills/deserialization-redirect.md): insecure deserialization and open redirects from request input
 - [cloudflare-config](https://github.com/tiagovilasboas/ai-code-review/blob/main/security/skills/cloudflare-config.md): wrangler secrets, Workers, Turnstile, Access and zone settings (Go CLI rules plus a reviewer pass)
 
 ## Review process (7 layers)
@@ -62,6 +64,7 @@ Not available yet (planned): optional LLM pass that can only drop findings, Home
 ## Reference
 
 - [Go OWASP catalog](https://github.com/tiagovilasboas/ai-code-review/blob/main/internal/finding/catalog.go): the official IDs the CLI may print
+- [Triage verdicts](https://github.com/tiagovilasboas/ai-code-review/blob/main/internal/triage/verdicts.go): `review --triage FILE` applies external JSON verdicts that may only drop or downgrade findings
 
 ## Optional
 

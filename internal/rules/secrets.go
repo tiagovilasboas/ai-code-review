@@ -10,9 +10,9 @@ import (
 
 var (
 	secretAssign = regexp.MustCompile(`(?i)(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credential)\s*[:=]\s*["']([^"']+)["']`)
-	// qualifiedKey is a field or constant used as a map key (finding.Secret:);
-	// its value is a label, not a credential.
-	qualifiedKey = regexp.MustCompile(`(?i)[\w.]+\.(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credential)\s*:`)
+	// qualifiedKey is a field or PascalCase enum/constant used as a map key
+	// (finding.Secret:, finding.AuthNToken:); its value is a label, not a credential.
+	qualifiedKey = regexp.MustCompile(`(?i)[\w.]+\.(?:password|passwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credential)\s*:|[\w.]+\.[A-Z]\w*(?:Password|Passwd|Secret|Token|Key|Credential)\s*:`)
 	knownPrefix  = regexp.MustCompile(`["'](pk_live_|pk_test_|sk_live_|sk_test_|AKIA|ghp_|github_pat_|xox[baprs]-)([^"']*)`)
 )
 

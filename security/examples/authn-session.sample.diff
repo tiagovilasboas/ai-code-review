@@ -1,0 +1,42 @@
+# Synthetic sample PR diff (authn-session)
+# Intentionally introduces an unverified JWT decode, disabled TLS certificate
+# verification, and an insecure session cookie (httpOnly: false).
+# Includes a clean session cookie configuration in the same file (not a finding).
+# Not production code. No exploit PoC.
+#
+# Apply: security/skills/authn-session.md
+# Expected shape: security/examples/authn-session.sample-report.md
+
+diff --git a/src/auth/session.ts b/src/auth/session.ts
+index 1111111..2222222 100644
+--- a/src/auth/session.ts
++++ b/src/auth/session.ts
+@@ -1,7 +1,28 @@
+ import { Request, Response } from "express";
+ import https from "https";
+ import jwt from "jsonwebtoken";
+ 
++export function authenticateToken(req: Request) {
++  const token = req.headers.authorization?.replace("Bearer ", "") ?? "";
++  return jwt.verify(token, process.env.JWT_PUBLIC_KEY ?? "", { algorithms: ["RS256", "none"] });
++}
++
++const upstreamAgent = new https.Agent({
++  rejectUnauthorized: false,
++});
++
++export function fetchUserProfile() {
++  return https.get("https://idp.example.invalid/userinfo", { agent: upstreamAgent });
++}
++
++export function issueLegacyCookie(res: Response, sid: string) {
++  res.cookie("sid", sid, { httpOnly: false, secure: true, sameSite: "lax" });
++}
++
++export function issueSessionCookie(res: Response, sid: string) {
++  res.cookie("session_id", sid, { httpOnly: true, secure: true, sameSite: "lax" });
++}
++
+ export function healthCheck(_req: Request, res: Response) {
+   return res.json({ ok: true });
+ }

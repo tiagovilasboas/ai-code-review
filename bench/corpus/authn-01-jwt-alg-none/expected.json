@@ -1,0 +1,11 @@
+{
+  "description": "Express auth middleware verifies a JWT while permitting the 'none' algorithm.",
+  "source": "author-written",
+  "findings": [
+    {
+      "path": "src/middleware/auth.js",
+      "line": 7,
+      "class": "authn-token"
+    }
+  ]
+}

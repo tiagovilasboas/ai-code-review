@@ -1,0 +1,5 @@
+{
+  "description": "Go HTTP client enforces TLS 1.2+ with a custom root CA pool and leaves certificate verification enabled.",
+  "source": "author-written",
+  "findings": []
+}
