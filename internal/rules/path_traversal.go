@@ -58,9 +58,33 @@ var (
 	sendFileRoot = regexp.MustCompile(`\broot\s*:`)
 )
 
+// archiveMatcher pairs an archive-extraction hunk indicator with an entry-name
+// source pattern for one language.
+type archiveMatcher struct {
+	ctx   *regexp.Regexp
+	entry *regexp.Regexp
+}
+
+// archiveEntryInput matches archive entry names (Zip/Tar) when the enclosing
+// hunk visibly operates on an archive reader/entry.
+var archiveEntryInput = map[lang]archiveMatcher{
+	langGo: {
+		ctx:   regexp.MustCompile(`\b(?:[Zz]ip\w*|tar\b|tar[A-Z_]\w*|[Aa]rchive\w*|reader\.File)\b`),
+		entry: regexp.MustCompile(`\b(?:header|hdr|entry|zf|zipFile|f)\.Name\b(?:\s*[^(]|$)`),
+	},
+	langJava: {
+		ctx:   regexp.MustCompile(`\b(?:ZipEntry|TarArchiveEntry|ZipInputStream|TarArchiveInputStream)\b`),
+		entry: regexp.MustCompile(`\b\w+\.getName\s*\(\s*\)`),
+	},
+	langPython: {
+		ctx:   regexp.MustCompile(`\b(?:zipfile|tarfile|ZipFile|TarFile|ZipInfo|TarInfo)\b`),
+		entry: regexp.MustCompile(`\b(?:member|info|tarinfo|zi)\.(?:filename|name)\b`),
+	},
+}
+
 // PathTraversal flags file reads, writes and sends whose path visibly comes
-// from request input with no normalization plus base-directory check (or
-// basename) in the same hunk (CWE-22). Paths not from request input never fire.
+// from request input or an archive entry with no normalization plus
+// base-directory check (or basename) in the same hunk (CWE-22).
 func PathTraversal(f diff.File) []finding.Finding {
 	lg := langOf(f.Path)
 	if lg == langOther {
@@ -75,14 +99,24 @@ func PathTraversal(f diff.File) []finding.Finding {
 			continue
 		}
 		path, call, ok := filePathArg(f.Lines, i, lg)
-		if !ok || !reachesRequest(maskAllowlisted(path, safe), tainted, php) {
+		if !ok {
+			continue
+		}
+		masked := maskAllowlisted(path, safe)
+		fromReq := reachesRequest(masked, tainted, php)
+		fromArchive := !fromReq && reachesArchivePath(f.Lines, i, lg, masked, tainted, php)
+		if !fromReq && !fromArchive {
 			continue
 		}
 		if sendFileRoot.MatchString(call) || pathGuarded(guardScope(f.Lines, i, lg)) {
 			continue
 		}
+		title := "File path from request input"
+		if fromArchive {
+			title = "File path from archive entry"
+		}
 		out = add(out, finding.Input{
-			Title:    "File path from request input",
+			Title:    title,
 			Class:    finding.PathTraversal,
 			Path:     f.Path,
 			Line:     l.Line,
@@ -92,6 +126,58 @@ func PathTraversal(f diff.File) []finding.Finding {
 		})
 	}
 	return out
+}
+
+// reachesArchivePath reports whether path carries an archive entry name (or a
+// variable assigned from one in the same archive-extraction hunk).
+func reachesArchivePath(lines []diff.Line, index int, lg lang, path string, baseTainted map[string]bool, php bool) bool {
+	m, ok := archiveEntryInput[lg]
+	if !ok {
+		return false
+	}
+	hunk := hunkAround(lines, index)
+	if !anyCodeMatches(hunk, m.ctx) {
+		return false
+	}
+	archTainted := archiveTaintedNames(hunk, m.entry, baseTainted, php)
+	return reachesArchiveEntry(path, m.entry, archTainted, php)
+}
+
+func anyCodeMatches(lines []diff.Line, re *regexp.Regexp) bool {
+	for _, l := range lines {
+		if !IsCommentLine(l.Text) && re.MatchString(l.Text) {
+			return true
+		}
+	}
+	return false
+}
+
+func archiveTaintedNames(hunk []diff.Line, entry *regexp.Regexp, baseTainted map[string]bool, php bool) map[string]bool {
+	archTainted := map[string]bool{}
+	for _, l := range hunk {
+		if IsCommentLine(l.Text) {
+			continue
+		}
+		a, ok := parseAssignment(l.Text)
+		if !ok || recordLookup.MatchString(a.rhs) {
+			continue
+		}
+		if reachesArchiveEntry(a.rhs, entry, archTainted, php) || reachesRequest(a.rhs, baseTainted, php) {
+			for _, n := range a.names {
+				archTainted[n] = true
+			}
+		}
+	}
+	return archTainted
+}
+
+func reachesArchiveEntry(text string, entry *regexp.Regexp, archTainted map[string]bool, php bool) bool {
+	e := scanExpr(text, php)
+	hay := e.code + " " + strings.Join(e.interps, " ")
+	if entry.MatchString(hay) {
+		return true
+	}
+	return mentionsAny(hay, archTainted)
 }
 
 // filePathArg returns the path argument(s) and the call text of the first

@@ -1,9 +1,9 @@
 {
-  "cases": 502,
-  "cleanCases": 242,
-  "cleanSilent": 242,
+  "cases": 504,
+  "cleanCases": 243,
+  "cleanSilent": 243,
   "overall": {
-    "tp": 269,
+    "tp": 270,
     "fp": 0,
     "fn": 0
   },
@@ -70,7 +70,7 @@
     },
     {
       "class": "path-traversal",
-      "tp": 12,
+      "tp": 13,
       "fp": 0,
       "fn": 0
     },
@@ -1085,6 +1085,14 @@
     {
       "id": "path-traversal-g08-js-regex-allows-dots",
       "tp": 1
+    },
+    {
+      "id": "path-zip-slip-go",
+      "tp": 1
+    },
+    {
+      "id": "path-zip-slip-go-guarded",
+      "tp": 0
     },
     {
       "id": "redirect-01-express-query",

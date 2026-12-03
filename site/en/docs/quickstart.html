@@ -58,10 +58,10 @@
 <p>No agent needed: the same engine, straight from the terminal or CI.</p>
 
 <h3>Run the security engine</h3>
-<p>Requires Go 1.27 or later. From a checkout of the repository:</p>
+<p>Requires Go 1.24+. From a checkout of the repository:</p>
 <pre class="term"><code>go run ./cmd/review security/examples/sample-pr.diff</code></pre>
-<p>Or install the binary and review your own branch:</p>
-<pre class="term"><code>go install github.com/tiagovilasboas/ai-code-review/cmd/review@latest
+<p>Or install the binary and review your own branch (pre-built <code>v0.1.0</code> binaries are also available on <a href="https://github.com/tiagovilasboas/ai-code-review/releases/tag/v0.1.0">GitHub Releases</a>):</p>
+<pre class="term"><code>go install github.com/tiagovilasboas/ai-code-review/cmd/review@v0.1.0
 
 review security/examples/sample-pr.diff            # a diff file; exit 1 = BLOCK
 review --git --from origin/main --to HEAD          # your branch, straight from git
