@@ -59,10 +59,10 @@
 <p>Sem agente: o mesmo motor, direto no terminal ou no CI.</p>
 
 <h3>Rodar o motor de segurança</h3>
-<p>Precisa de Go 1.27 ou mais recente. Num checkout do repositório:</p>
+<p>Precisa de Go 1.24+ (ou baixe um binário pré-compilado da release <a href="https://github.com/tiagovilasboas/ai-code-review/releases/tag/v0.1.0"><code>v0.1.0</code> no GitHub Releases</a>). Num checkout do repositório:</p>
 <pre class="term"><code>go run ./cmd/review security/examples/sample-pr.diff</code></pre>
-<p>Ou instale o binário e revise a sua própria branch:</p>
-<pre class="term"><code>go install github.com/tiagovilasboas/ai-code-review/cmd/review@latest
+<p>Ou instale o binário da release <code>v0.1.0</code> e revise a sua própria branch:</p>
+<pre class="term"><code>go install github.com/tiagovilasboas/ai-code-review/cmd/review@v0.1.0
 
 review security/examples/sample-pr.diff            # a diff file; exit 1 = BLOCK
 review --git --from origin/main --to HEAD          # your branch, straight from git

@@ -1,0 +1,24 @@
+diff --git a/internal/archive/unzip.go b/internal/archive/unzip.go
+--- /dev/null
++++ b/internal/archive/unzip.go
+@@ -0,0 +1,20 @@
++package archive
++
++func extractZip(reader *zip.Reader, destDir string) error {
++	cleanDest := filepath.Clean(destDir) + string(os.PathSeparator)
++	for _, header := range reader.File {
++		if header.FileInfo().IsDir() {
++			continue
++		}
++		target := filepath.Join(cleanDest, header.Name)
++		if !strings.HasPrefix(target, cleanDest) {
++			return fmt.Errorf("archive entry %q escapes destination", header.Name)
++		}
++		out, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
++		if err != nil {
++			return err
++		}
++		out.Close()
++	}
++	return nil
++}

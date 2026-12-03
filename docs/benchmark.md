@@ -506,10 +506,14 @@ go run ./cmd/bench --corpus bench/cve-recall --json bench/cve-recall-results.jso
 
 First un-fitted run: **11 TP, 0 FP, 1 FN (Precision 1.00, Recall 0.92, F1 0.96)**,
 with 4 of 4 hardened clean cases staying silent. The single miss (`go-zip-slip-path-traversal`)
-illustrates the taint boundary of `PathTraversal`: it currently tracks HTTP
-request inputs (`r.URL.Query()`, `req.params`, etc.), not archive entry names
-(`header.Name` from `archive/zip`), which are left to AST/SAST tools (see
-[architecture-boundaries.md](architecture-boundaries.md)).
+showed that `PathTraversal` only tracked HTTP request inputs (`r.URL.Query()`,
+`req.params`, etc.), not archive entry names (`header.Name` from `archive/zip`).
+After adding archive-entry Zip Slip detection (Go, Java, Python) pinned by
+`path-zip-slip-go` and `path-zip-slip-go-guarded` in `bench/corpus` (504 cases,
+270/0/0), the informed (non-blind) run on `bench/cve-recall` is **12 TP, 0 FP,
+0 FN (Precision 1.00, Recall 1.00, F1 1.00)** with zero regressions on
+`bench/blind`–`bench/blind4`. The first run (11/12) remains the honest un-fitted
+estimate.
 
 ### Notable misses (baseline)
 
