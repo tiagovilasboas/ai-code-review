@@ -1,0 +1,15 @@
+diff --git a/internal/handlers/redirect.go b/internal/handlers/redirect.go
+--- /dev/null
++++ b/internal/handlers/redirect.go
+@@ -0,0 +1,11 @@
++package handlers
++
++import "net/http"
++
++func LoginRedirect(w http.ResponseWriter, r *http.Request) {
++	if next := r.URL.Query().Get("next"); next != "" {
++		http.Redirect(w, r, next, http.StatusFound)
++		return
++	}
++	http.Redirect(w, r, "/home", http.StatusFound)
++}

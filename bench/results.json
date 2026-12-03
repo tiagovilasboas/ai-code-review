@@ -1,13 +1,19 @@
 {
-  "cases": 488,
-  "cleanCases": 235,
-  "cleanSilent": 235,
+  "cases": 502,
+  "cleanCases": 242,
+  "cleanSilent": 242,
   "overall": {
-    "tp": 262,
+    "tp": 269,
     "fp": 0,
     "fn": 0
   },
   "classes": [
+    {
+      "class": "authn-token",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+    },
     {
       "class": "authz",
       "tp": 35,
@@ -33,6 +39,18 @@
       "fn": 0
     },
     {
+      "class": "insecure-deserialization",
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "class": "insecure-tls",
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    {
       "class": "install-script",
       "tp": 9,
       "fp": 0,
@@ -41,6 +59,12 @@
     {
       "class": "lockfile-rewrite",
       "tp": 14,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "class": "open-redirect",
+      "tp": 2,
       "fp": 0,
       "fn": 0
     },
@@ -133,6 +157,30 @@
     {
       "id": "action-10-reusable-workflow-external-tag",
       "tp": 1
+    },
+    {
+      "id": "authn-01-jwt-alg-none",
+      "tp": 1
+    },
+    {
+      "id": "authn-02-jwt-safe-verify",
+      "tp": 0
+    },
+    {
+      "id": "authn-03-tls-skip-verify",
+      "tp": 1
+    },
+    {
+      "id": "authn-04-tls-verified",
+      "tp": 0
+    },
+    {
+      "id": "authn-05-cookie-httponly-false",
+      "tp": 1
+    },
+    {
+      "id": "authn-06-cookie-secure-flags",
+      "tp": 0
     },
     {
       "id": "authz-01-express-order-by-id",
@@ -751,6 +799,22 @@
       "tp": 0
     },
     {
+      "id": "deser-01-python-pickle-req",
+      "tp": 1
+    },
+    {
+      "id": "deser-02-python-yaml-safe",
+      "tp": 0
+    },
+    {
+      "id": "deser-03-php-unserialize",
+      "tp": 1
+    },
+    {
+      "id": "deser-04-php-json-decode",
+      "tp": 0
+    },
+    {
       "id": "install-01-postinstall-curl-pipe",
       "tp": 1
     },
@@ -1021,6 +1085,22 @@
     {
       "id": "path-traversal-g08-js-regex-allows-dots",
       "tp": 1
+    },
+    {
+      "id": "redirect-01-express-query",
+      "tp": 1
+    },
+    {
+      "id": "redirect-02-express-allowlist",
+      "tp": 0
+    },
+    {
+      "id": "redirect-03-go-http-redirect",
+      "tp": 1
+    },
+    {
+      "id": "redirect-04-django-safe-host",
+      "tp": 0
     },
     {
       "id": "registry-01-npmrc-foreign-registry",

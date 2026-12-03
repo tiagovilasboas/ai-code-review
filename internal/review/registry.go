@@ -20,5 +20,9 @@ var Default = []rules.Rule{
 	sink(rules.SQLInjection),
 	sink(rules.CmdInjection),
 	sink(rules.PathTraversal),
+	sink(rules.AuthNToken),
+	sink(rules.InsecureTLS),
+	sink(rules.InsecureDeserialize),
+	sink(rules.OpenRedirect),
 	rules.Cloudflare,
 }

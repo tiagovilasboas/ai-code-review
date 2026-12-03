@@ -1,0 +1,13 @@
+diff --git a/src/middleware/auth.js b/src/middleware/auth.js
+--- /dev/null
++++ b/src/middleware/auth.js
+@@ -0,0 +1,9 @@
++const jwt = require('jsonwebtoken');
++
++function authenticate(req, res, next) {
++  const header = req.headers.authorization || '';
++  const token = header.replace(/^Bearer\s+/i, '');
++  if (!token) return res.status(401).json({ error: 'missing token' });
++  req.user = jwt.verify(token, process.env.JWT_PUBLIC_KEY, { algorithms: ['RS256'] });
++  next();
++}

@@ -1,0 +1,5 @@
+{
+  "description": "PHP function decodes cookie preferences using json_decode instead of unserialize.",
+  "source": "author-written",
+  "findings": []
+}

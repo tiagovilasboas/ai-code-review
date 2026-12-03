@@ -1,0 +1,5 @@
+{
+  "description": "Session cookie sets httpOnly, secure, and sameSite flags appropriately.",
+  "source": "author-written",
+  "findings": []
+}

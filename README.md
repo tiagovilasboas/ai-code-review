@@ -12,7 +12,7 @@
 [![CI](https://github.com/tiagovilasboas/ai-code-review/actions/workflows/ci.yml/badge.svg)](https://github.com/tiagovilasboas/ai-code-review/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/tiagovilasboas/ai-code-review/actions/workflows/codeql.yml/badge.svg)](https://github.com/tiagovilasboas/ai-code-review/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8.svg)](go.mod)
+[![Go 1.24+](https://img.shields.io/badge/Go-1.24+-00ADD8.svg)](go.mod)
 [![OWASP ASVS 5.0](https://img.shields.io/badge/OWASP-ASVS%205.0-blue.svg)](https://github.com/OWASP/ASVS/tree/v5.0.0/5.0)
 [![Guardrails](https://img.shields.io/badge/guardrails-fail--closed-critical.svg)](reviewers/guardrails/)
 
@@ -95,10 +95,10 @@ A skill [`ai-code-review-setup`](.agents/skills/ai-code-review-setup/SKILL.md) d
 
 **Pela linha de comando (CI e uso direto).** O mesmo motor, sem agente:
 
-**Go** (1.27+, sem LLM, sem rede):
+**Go** (1.24+, sem LLM, sem rede):
 
 ```bash
-go install github.com/tiagovilasboas/ai-code-review/cmd/review@latest
+go install github.com/tiagovilasboas/ai-code-review/cmd/review@v0.1.0
 
 review security/examples/sample-pr.diff            # a diff file; exit 1 = BLOCK
 review --git --from origin/main --to HEAD          # your branch, straight from git
@@ -139,6 +139,10 @@ Formatos: `text` (padrão), `json` (schemaVersion 1) e `sarif` (2.1.0, para o Gi
 | SQL injection (query montada a partir de input) | CWE-89 | A03:2021, ASVS-5.0-1.2.4 | HIGH / MEDIUM | BLOCK / REVIEW |
 | OS command injection | CWE-78 | A03:2021, ASVS-5.0-1.2.5 | HIGH / MEDIUM | BLOCK / REVIEW |
 | Path traversal (input da requisição chega a um caminho de arquivo) | CWE-22 | A01:2021, ASVS-5.0-5.3.2 | HIGH | BLOCK |
+| AuthN / Token & Session (JWT sem assinatura / `alg: none`, cookie sem `HttpOnly`/`Secure`) | CWE-347, 1004, 614 | A07:2021, API2:2023, ASVS-5.0-9.1.1, 9.1.2, 3.3.1, 3.3.4 | HIGH / MEDIUM | BLOCK / REVIEW |
+| Verificação TLS desabilitada (`InsecureSkipVerify`, `rejectUnauthorized: false`, `verify=False`) | CWE-295 | A02:2021, A05:2021, ASVS-5.0-12.3.2 | HIGH | BLOCK |
+| Desserialização insegura (`pickle`, `yaml.load`, `unserialize`, `ObjectInputStream`) | CWE-502 | A08:2021, ASVS-5.0-1.5.2 | HIGH / MEDIUM | BLOCK / REVIEW |
+| Open redirect (alvo do redirect vindo da requisição) | CWE-601 | A01:2021, ASVS-5.0-3.7.2 | MEDIUM | REVIEW |
 | Cloudflare: credencial no `[vars]` do wrangler ou em uma variável de ambiente pública | CWE-798 | A02:2021, ASVS-5.0-13.3.1 | CRITICAL | BLOCK |
 | Cloudflare: SSL da zona desligado | CWE-319 | A05:2021 | HIGH | BLOCK |
 | Cloudflare: header de e-mail do Access lido sem a checagem do JWT | CWE-290 | A05:2021 | HIGH | REVIEW |
@@ -189,7 +193,7 @@ scripts/install-review-process.sh --harness claude-code --target ../your-repo
 
 ## Uso com agentes de código de IA
 
-Claude Code, Cursor, Codex e outros agentes que leem Agent Skills podem carregar [`.agents/skills/appsec-pr-review/SKILL.md`](.agents/skills/appsec-pr-review/SKILL.md). Depois rode **um** arquivo de [`security/skills/`](security/skills/) por passe: `authz-idor`, `secrets-config`, `xss-html`, `ssrf-egress`, `supply-chain`, `injection`, `cloudflare-config`. AuthZ HIGH ou segredo CRITICAL com ASVS e `path:line` significa pedir mudanças; o diff continua não confiável e uma pessoa aprova qualquer escrita. Outros harnesses: [`AGENTS.md`](AGENTS.md). Fluxo: [`security/runbook.md`](security/runbook.md), [`security/dry-run-cookbook.md`](security/dry-run-cookbook.md), exemplos em [`security/examples/`](security/examples/README.md).
+Claude Code, Cursor, Codex e outros agentes que leem Agent Skills podem carregar [`.agents/skills/appsec-pr-review/SKILL.md`](.agents/skills/appsec-pr-review/SKILL.md). Depois rode **um** arquivo de [`security/skills/`](security/skills/) por passe: `authz-idor`, `secrets-config`, `xss-html`, `ssrf-egress`, `supply-chain`, `injection`, `authn-session`, `deserialization-redirect`, `cloudflare-config`. AuthZ HIGH ou segredo CRITICAL com ASVS e `path:line` significa pedir mudanças; o diff continua não confiável e uma pessoa aprova qualquer escrita. Outros harnesses: [`AGENTS.md`](AGENTS.md). Fluxo: [`security/runbook.md`](security/runbook.md), [`security/dry-run-cookbook.md`](security/dry-run-cookbook.md), exemplos em [`security/examples/`](security/examples/README.md).
 
 ## Como funciona
 
@@ -233,7 +237,7 @@ Sempre ativos:
 
 **Quais linguagens?** JavaScript/TypeScript, workflows do GitHub Actions e manifestos e lockfiles do npm para todas as regras. As regras web (XSS, CORS, SSRF, AuthZ/IDOR) e de injection também cobrem Python (Flask, Django, FastAPI), Go (net/http, chi, gin), Java (Spring, Servlet, JSP, Thymeleaf) e PHP (PHP puro, Laravel, Blade, Twig). As regras casam padrões nas linhas alteradas, com um rastreamento local leve de taint. Não são parsers de programa inteiro; veja [`security/examples/`](security/examples/README.md) e [`security/skills/`](security/skills/) para o que é coberto.
 
-**Qual a diferença para um SAST?** O SAST analisa programas inteiros e o fluxo de dados. Esta ferramenta revisa só o que um PR altera, com um conjunto fixo de regras e uma decisão de merge rígida. Use ao lado de SAST e SCA, não no lugar deles.
+**Qual a diferença para um SAST?** O SAST analisa programas inteiros e o fluxo de dados. Esta ferramenta revisa só o que um PR altera, com um conjunto fixo de regras e uma decisão de merge rígida. Use ao lado de SAST e SCA, não no lugar deles; veja [`docs/architecture-boundaries.md`](docs/architecture-boundaries.md).
 
 **Posso rodar no CI?** Sim. Use a [GitHub Action](docs/github-action.md) (SARIF para o Code Scanning, resumo do job, falha em BLOCK), ou rode `review --git --from <base> --to HEAD` em qualquer CI e deixe o exit code 1 falhar o job.
 
@@ -274,6 +278,8 @@ Os IDs são citados, não inventados. Catálogo: [`internal/finding/catalog.go`]
 | [`ssrf-egress`](security/skills/ssrf-egress.md) | `A10:2021`, `ASVS-5.0-1.3.6` | `ASI02:2026`, `AST03` |
 | [`supply-chain`](security/skills/supply-chain.md) | `A06:2021` + `ASVS-5.0-15.1.2`; `A08:2021` + `ASVS-5.0-15.2.4` | `ASI04:2026`, `AST02` |
 | [`injection`](security/skills/injection.md) | `A03:2021` + `ASVS-5.0-1.2.4` / `1.2.5`; `A01:2021` + `ASVS-5.0-5.3.2` | `ASI02:2026`, `AST03` |
+| [`authn-session`](security/skills/authn-session.md) | `A07:2021`, `API2:2023`, `ASVS-5.0-9.1.1`, `9.1.2`, `3.3.1`, `3.3.4`; `A02:2021`, `A05:2021`, `ASVS-5.0-12.3.2` | `ASI09:2026`, `AST03` |
+| [`deserialization-redirect`](security/skills/deserialization-redirect.md) | `A08:2021` + `ASVS-5.0-1.5.2`; `A01:2021` + `ASVS-5.0-3.7.2` | `ASI02:2026`, `AST03` |
 | [`cloudflare-config`](security/skills/cloudflare-config.md) | `A05:2021`; `A02:2021` + `ASVS-5.0-13.3.1` (segredos); o passe do revisor acrescenta `A01:2021`, `API4:2023`, `ASVS-5.0-3.4.2` | `ASI02:2026`, `AST03` |
 | [`untrusted-diff`](reviewers/guardrails/untrusted-diff.md) | `ASI01:2026`, `AST05` | sempre ativo |
 
