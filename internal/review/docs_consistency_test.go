@@ -159,3 +159,106 @@ func isAllowedImport(pkg string) bool {
 	first, _, _ := strings.Cut(pkg, "/")
 	return !strings.Contains(first, ".")
 }
+
+func TestSitePagesInSync(t *testing.T) {
+	t.Run("skills_in_agents_pages", func(t *testing.T) {
+		skillsDir := filepath.Join("..", "..", "security", "skills")
+		entries, err := os.ReadDir(skillsDir)
+		if err != nil {
+			t.Fatalf("read %s: %v", skillsDir, err)
+		}
+
+		agentPages := []string{
+			filepath.Join("..", "..", "site", "docs", "agents.html"),
+			filepath.Join("..", "..", "site", "en", "docs", "agents.html"),
+		}
+		pageContents := make(map[string]string, len(agentPages))
+		for _, page := range agentPages {
+			data, err := os.ReadFile(page)
+			if err != nil {
+				t.Fatalf("read %s: %v", page, err)
+			}
+			pageContents[page] = string(data)
+		}
+
+		skillCount := 0
+		for _, entry := range entries {
+			if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".md") {
+				continue
+			}
+			skillCount++
+			base := strings.TrimSuffix(entry.Name(), ".md")
+			for _, page := range agentPages {
+				if !strings.Contains(pageContents[page], base) {
+					t.Errorf("%s does not reference skill %q", page, base)
+				}
+			}
+		}
+		if skillCount == 0 {
+			t.Fatalf("no skill markdown files found in %s", skillsDir)
+		}
+	})
+
+	t.Run("no_stale_references", func(t *testing.T) {
+		siteRoot := filepath.Join("..", "..", "site")
+		staleMarkers := []string{"Go 1.27", "go 1.27", "1.27+", "cmd/review@main"}
+		htmlCount := 0
+
+		err := filepath.WalkDir(siteRoot, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() || !strings.HasSuffix(d.Name(), ".html") {
+				return nil
+			}
+			htmlCount++
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			text := string(data)
+			for _, stale := range staleMarkers {
+				if strings.Contains(text, stale) {
+					t.Errorf("%s contains stale marker %q", path, stale)
+				}
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatalf("walk %s: %v", siteRoot, err)
+		}
+		if htmlCount == 0 {
+			t.Fatalf("no HTML files found under %s", siteRoot)
+		}
+	})
+
+	t.Run("rules_pages_have_new_ids", func(t *testing.T) {
+		rulesPages := []string{
+			filepath.Join("..", "..", "site", "docs", "rules.html"),
+			filepath.Join("..", "..", "site", "en", "docs", "rules.html"),
+		}
+		requiredIDs := []string{
+			"CWE-347",
+			"CWE-295",
+			"CWE-502",
+			"CWE-601",
+			"ASVS-5.0-9.1.1",
+			"ASVS-5.0-12.3.2",
+			"ASVS-5.0-1.5.2",
+			"ASVS-5.0-3.7.2",
+		}
+
+		for _, page := range rulesPages {
+			data, err := os.ReadFile(page)
+			if err != nil {
+				t.Fatalf("read %s: %v", page, err)
+			}
+			text := string(data)
+			for _, id := range requiredIDs {
+				if !strings.Contains(text, id) {
+					t.Errorf("%s missing required ID %q", page, id)
+				}
+			}
+		}
+	})
+}

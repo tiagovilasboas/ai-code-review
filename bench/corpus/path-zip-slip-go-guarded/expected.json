@@ -1,0 +1,5 @@
+{
+  "description": "Zip extraction cleans destDir and checks strings.HasPrefix before opening the target path.",
+  "source": "author-written",
+  "findings": []
+}

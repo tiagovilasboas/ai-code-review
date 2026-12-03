@@ -1,0 +1,11 @@
+{
+  "description": "Zip extraction joins header.Name onto destDir and opens the file without a containment check.",
+  "source": "author-written",
+  "findings": [
+    {
+      "path": "internal/archive/unzip.go",
+      "line": 8,
+      "class": "path-traversal"
+    }
+  ]
+}
